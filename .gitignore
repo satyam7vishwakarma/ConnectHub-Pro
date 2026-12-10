@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Production builds
+dist/
+build/
+coverage/
+.vercel/
+
+# Security backups
+*.bak
+*.backup
+*.old
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Temporary files
+uploads/
+tmp/
+temp/
+*.tsbuildinfo
+
+# Credentials
+*.pem
+*.key
+credentials.json
+service-account.json
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
