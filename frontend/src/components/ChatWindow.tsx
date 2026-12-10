@@ -1,4 +1,11 @@
-﻿
+import { lazy as lazyEmoji, Suspense as EmojiSuspense } from "react";
+import { Theme, EmojiStyle } from "emoji-picker-react";
+
+const FullEmojiPicker = lazyEmoji(
+  () => import("emoji-picker-react")
+);
+
+
 import {
   useCallback,
   useEffect,
@@ -66,12 +73,7 @@ interface Props {
   onMessageSent: (message: Message) => void;
 }
 
-const EMOJIS = [
-  "ðŸ˜€", "ðŸ˜‚", "ðŸ˜Š", "ðŸ˜", "â¤ï¸",
-  "ðŸ”¥", "ðŸ‘", "ðŸ™Œ", "ðŸŽ‰", "ðŸš€",
-  "ðŸ˜Ž", "ðŸ¤”", "ðŸ’¯", "ðŸ‘‹", "ðŸ™",
-  "âœ¨", "ðŸ’»", "ðŸ’ª", "ðŸ¥³", "ðŸ˜…",
-];
+
 
 const formatTime = (value: string) =>
   new Date(value).toLocaleTimeString([], {
@@ -1485,53 +1487,64 @@ export default function ChatWindow({
 
         {/* EMOJI PICKER */}
 
-        {showEmojis && (
-          <div className="absolute bottom-full right-4 mb-2 bg-[#1b2030] border border-white/10 rounded-2xl p-4 shadow-2xl z-20">
+{showEmojis && (
+  <div
+    className="absolute bottom-full right-2 mb-3 z-50 w-[min(350px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-white/10 bg-[#181c2b] shadow-2xl"
+  >
+    <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+      <div>
+        <h3 className="text-sm font-semibold text-white">
+          Emoji Library
+        </h3>
+        <p className="text-[11px] text-slate-400">
+          Express yourself
+        </p>
+      </div>
 
-            <div className="flex items-center justify-between mb-3">
+      <button
+        type="button"
+        aria-label="Close emojis"
+        onClick={() => setShowEmojis(false)}
+        className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+      >
+        <X size={18} />
+      </button>
+    </div>
 
-              <span className="text-xs text-slate-400">
-                Quick emojis
-              </span>
+    <EmojiSuspense
+      fallback={
+        <div className="h-64 flex items-center justify-center text-sm text-violet-400">
+          Loading emojis...
+        </div>
+      }
+    >
+      <FullEmojiPicker
+        theme={Theme.DARK}
+        emojiStyle={EmojiStyle.NATIVE}
+        width="100%"
+        height="min(400px, 45dvh)"
+        searchDisabled={false}
+        skinTonesDisabled={false}
+        lazyLoadEmojis={true}
+        previewConfig={{
+          showPreview: false
+        }}
+        searchPlaceholder="Search emojis..."
+        onEmojiClick={(emojiData) => {
+          if (sendingRef.current) return;
 
-              <button
-                onClick={() =>
-                  setShowEmojis(false)
-                }
-                aria-label="Close emojis"
-              >
-                <X size={16} />
-              </button>
+          const nextContent = content + emojiData.emoji;
 
-            </div>
+          if (nextContent.length <= 5000) {
+            updateContent(nextContent);
+          }
 
-            <div className="grid grid-cols-5 gap-2">
-
-              {EMOJIS.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() => {
-                    updateContent(
-                      (content + emoji).slice(
-                        0,
-                        5000
-                      )
-                    );
-
-                    setShowEmojis(false);
-                    inputRef.current?.focus();
-                  }}
-                  className="w-9 h-9 text-xl hover:bg-white/10 rounded-lg"
-                >
-                  {emoji}
-                </button>
-              ))}
-
-            </div>
-
-          </div>
-        )}
+          inputRef.current?.focus();
+        }}
+      />
+    </EmojiSuspense>
+  </div>
+)}
 
         <form
           onSubmit={sendMessage}
